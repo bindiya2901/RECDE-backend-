@@ -7,9 +7,16 @@ const cors = require("cors");
 const app = express();
 const server = http.createServer(app);
 
+// middleware
 app.use(cors());
 app.use(express.json());
 
+// ✅ health check (VERY IMPORTANT)
+app.get("/health", (req, res) => {
+  res.json({ status: "Backend working ✅" });
+});
+
+// ✅ socket.io (production-safe)
 const io = new Server(server, {
   cors: {
     origin: "*",
@@ -17,16 +24,16 @@ const io = new Server(server, {
   }
 });
 
-// ✅ MongoDB Atlas connection
+// ✅ MongoDB connection
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
   .catch(err => {
-    console.error("❌ MongoDB connection error:", err);
-    process.exit(1);
+    console.error("❌ MongoDB Error:", err.message);
+    process.exit(1); // this is why app exits early
   });
 
-// ✅ Socket logic
+// ✅ socket logic
 io.on("connection", socket => {
   console.log("🟢 User connected:", socket.id);
 
@@ -36,10 +43,6 @@ io.on("connection", socket => {
 
   socket.on("send-changes", ({ docId, content }) => {
     socket.to(docId).emit("receive-changes", content);
-  });
-
-  socket.on("disconnect", () => {
-    console.log("🔴 User disconnected");
   });
 });
 
