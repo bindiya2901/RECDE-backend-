@@ -8,6 +8,12 @@ const Document = require("./models/Document");
 const app = express();
 const server = http.createServer(app);
 
+const PORT = process.env.PORT || 5000;
+
+server.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
+
 const io = new Server(server, {
   cors: {
     origin: "http://localhost:5173",
@@ -15,9 +21,13 @@ const io = new Server(server, {
   }
 });
 
-mongoose.connect("mongodb://127.0.0.1:27017/recde")
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
-  .catch(err => console.log(err));
+  .catch(err => {
+    console.error("❌ MongoDB connection error:", err);
+    process.exit(1);
+  });
+
 
 io.on("connection", socket => {
 
