@@ -7,33 +7,36 @@ const cors = require("cors");
 const app = express();
 const server = http.createServer(app);
 
-// middleware
-app.use(cors());
+// ✅ Express CORS
+app.use(cors({
+  origin: "https://recde-frontend.vercel.app",
+  credentials: true
+}));
 app.use(express.json());
 
-// ✅ health check (VERY IMPORTANT)
+// ✅ Health route
 app.get("/health", (req, res) => {
   res.json({ status: "Backend working ✅" });
 });
 
-// ✅ socket.io (production-safe)
-const io = new Server(server, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"]
-  }
-});
-
-// ✅ MongoDB connection
-mongoose
-  .connect(process.env.MONGO_URI)
+// ✅ MongoDB
+mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB Connected"))
   .catch(err => {
     console.error("❌ MongoDB Error:", err.message);
-    process.exit(1); // this is why app exits early
+    process.exit(1);
   });
 
-// ✅ socket logic
+// ✅ Socket.IO (Render-safe)
+const io = new Server(server, {
+  cors: {
+    origin: "https://recde-frontend.vercel.app",
+    methods: ["GET", "POST"],
+    credentials: true
+  },
+  transports: ["websocket", "polling"]
+});
+
 io.on("connection", socket => {
   console.log("🟢 User connected:", socket.id);
 
@@ -46,7 +49,6 @@ io.on("connection", socket => {
   });
 });
 
-// ✅ Render-compatible port
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
   console.log(`🚀 Server running on port ${PORT}`);
