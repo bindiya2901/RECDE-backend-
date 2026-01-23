@@ -28,13 +28,13 @@ mongoose.connect(process.env.MONGO_URI)
 
 // 🔥 SOCKET.IO — RENDER SAFE (NO POLLING AT ALL)
 const io = new Server(server, {
-  path: "/socket.io",
   cors: {
-    origin: "https://recde-frontend.vercel.app"
+    origin: "https://recde-frontend.vercel.app",
+    methods: ["GET", "POST"]
   },
-  transports: ["websocket"],   // 🔥 only websocket
-  allowUpgrades: false         // 🔥 prevent polling fallback
+  transports: ["websocket"] // ✅ websocket only
 });
+
 
 io.on("connection", socket => {
   console.log("🟢 User connected:", socket.id);
